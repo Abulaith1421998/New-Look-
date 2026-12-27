@@ -1,0 +1,15 @@
+{
+  "name": "New Look Aachen – Friseur",
+  "short_name": "New Look",
+  "description": "Friseur für Damen, Herren und Kinder in Aachen",
+  "lang": "de",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#07050c",
+  "theme_color": "#2a0a5e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
