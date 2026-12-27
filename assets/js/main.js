@@ -14,7 +14,7 @@ addEventListener("scroll",function(){
   var y=scrollY; SY=y;
   if(cvEl){ /* Schere gleitet von der Hero-Position in die rechte untere Ecke und bleibt dort */
     var pr=Math.min(1,y/(innerHeight*.9)), e=1-Math.pow(1-pr,3);
-    cvEl.style.transform="translateY("+(-(1-e)*innerHeight*.2)+"px) scale("+(1-.55*e)+")";
+    cvEl.style.transform=innerWidth<=760?"none":"translateY("+(-(1-e)*innerHeight*.2)+"px) scale("+(1-.55*e)+")";
   }
   nav.classList.toggle("solid",y>40);
   nav.classList.toggle("hide",y>lastY && y>500 && !menu.classList.contains("open")); lastY=y;
