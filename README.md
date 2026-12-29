@@ -74,3 +74,7 @@ git push -u origin main
 - **الأسعار**: في `assets/js/main.js` داخل `DATA` (وكذلك الجدول في `llms.txt` والـ JSON-LD في `index.html` إذا تغيّرت الأسعار الأساسية).
 - **صور المعرض**: ضع الصورة في `assets/images/` وأضف زر `<button>` جديد في قسم `#gal` داخل `index.html`.
 - **الفريق**: في قسم `#team` داخل `index.html`.
+
+## ملاحظة عن التخزين المؤقت (Cache)
+
+عند تعديل `assets/css/style.css` أو `assets/js/main.js` غيّر رقم النسخة في الروابط داخل ملفات HTML (`style.css?v=4` ← `?v=5`) حتى يحمّل المتصفح الملف الجديد فوراً.
