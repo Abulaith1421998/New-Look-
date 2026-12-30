@@ -5,24 +5,27 @@ var $ = function(s,c){return (c||document).querySelector(s)}, $$ = function(s,c)
 $("#yr").textContent = new Date().getFullYear();
 
 /* nav + scroll effects */
-var nav=$("#nav"), burger=$("#burger"), menu=$("#menu"), lastY=0;
+var nav=$("#nav"), burger=$("#burger"), menu=$("#menu"), lastY=0, navLock=0, ticking=false;
 function setMenu(o){menu.classList.toggle("open",o);burger.setAttribute("aria-expanded",o);burger.setAttribute("aria-label",o?"Menü schließen":"Menü öffnen");document.body.style.overflow=o?"hidden":""}
 burger.addEventListener("click",function(){setMenu(!menu.classList.contains("open"))});
-$$("a",menu).forEach(function(a){a.addEventListener("click",function(){setMenu(false)})});
+$$("a",menu).forEach(function(a){a.addEventListener("click",function(){navLock=Date.now()+1600;setMenu(false)})});
 addEventListener("keydown",function(e){if(e.key==="Escape")setMenu(false)});
-addEventListener("scroll",function(){
+function onScroll(){
+  ticking=false;
   var y=scrollY; SY=y;
   if(cvEl){ /* Schere gleitet von der Hero-Position in die rechte untere Ecke und bleibt dort */
     var pr=Math.min(1,y/(innerHeight*.9)), e=1-Math.pow(1-pr,3);
     cvEl.style.transform=innerWidth<=760?"none":"translateY("+(-(1-e)*innerHeight*.2)+"px) scale("+(1-.55*e)+")";
   }
   nav.classList.toggle("solid",y>40);
-  nav.classList.toggle("hide",y>lastY && y>500 && !menu.classList.contains("open")); lastY=y;
+  nav.classList.toggle("hide",y>lastY && y>500 && !menu.classList.contains("open") && Date.now()>navLock); lastY=y;
   if(!reduce){
     var h=$("#heroImg"); if(y<innerHeight*1.2) h.style.transform="translateY("+(y*.18)+"px)";
     $$("[data-parallax]").forEach(function(im){var r=im.parentNode.getBoundingClientRect(); if(r.bottom>0&&r.top<innerHeight){var p=(r.top+r.height/2-innerHeight/2)/innerHeight; im.style.transform="translateY("+(p*-8)+"%)"}});
   }
-},{passive:true});
+}
+addEventListener("scroll",function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+addEventListener("resize",function(){if(innerWidth>900)setMenu(false)});
 
 /* open now (Europe/Berlin) */
 (function(){
@@ -87,7 +90,7 @@ addEventListener("keydown",function(e){if(!lb.classList.contains("open"))return;
 function initScissors(){
   if(!window.THREE)return;
   var cv=$("#scissors"); cvEl=cv; var  R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
-  R.setPixelRatio(Math.min(devicePixelRatio,2));
+  R.setPixelRatio(Math.min(devicePixelRatio,1.5));
   var S=new THREE.Scene(), cam=new THREE.PerspectiveCamera(35,1,.1,50); cam.position.set(0,0,9);
   var gold=new THREE.MeshStandardMaterial({color:0xf0e6ff,metalness:.85,roughness:.22});
   S.add(new THREE.AmbientLight(0xffffff,.55));
@@ -106,7 +109,8 @@ function initScissors(){
   function size(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   addEventListener("resize",size);size();
   var vis=true,t0=performance.now();
-  new IntersectionObserver(function(en){vis=en[0].isIntersecting;if(vis)tick()}).observe(cv);
+  var running=false,lastT=0;
+  new IntersectionObserver(function(en){vis=en[0].isIntersecting;if(vis&&!running)tick()}).observe(cv);
   function frame(t){
     var k=(t-t0)/1000, open=reduce?.22:.16+Math.sin(k*1.1)*.07+Math.abs(Math.sin(SY*.006))*.2;
     A.rotation.z=open; B.rotation.z=-open;
@@ -115,7 +119,7 @@ function initScissors(){
     pivot.position.y=reduce?0:Math.sin(k*.8)*.12;
     R.render(S,cam);
   }
-  function tick(){if(!vis)return;frame(performance.now());if(!reduce)requestAnimationFrame(tick)}
+  function tick(){if(!vis){running=false;return}running=true;var n=performance.now();if(reduce||n-lastT>=22){lastT=n;frame(n)}if(!reduce)requestAnimationFrame(tick);else running=false}
   tick();
   cv.classList.add('ready');
   dispatchEvent(new Event('scroll'));
