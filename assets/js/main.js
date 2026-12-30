@@ -5,13 +5,34 @@ var $ = function(s,c){return (c||document).querySelector(s)}, $$ = function(s,c)
 $("#yr").textContent = new Date().getFullYear();
 
 /* nav + scroll effects */
-var nav=$("#nav"), burger=$("#burger"), menu=$("#menu"), lastY=0, navLock=0, ticking=false;
-function setMenu(o){menu.classList.toggle("open",o);burger.setAttribute("aria-expanded",o);burger.setAttribute("aria-label",o?"Menü schließen":"Menü öffnen");document.body.style.overflow=o?"hidden":""}
+var nav=$("#nav"), burger=$("#burger"), menu=$("#menu"), lastY=0, navLock=0, ticking=false, menuY=0;
+function setMenu(o){
+  if(o===menu.classList.contains("open"))return;
+  var root=document.documentElement;
+  if(o){
+    menuY=window.scrollY;
+    document.body.style.setProperty("--menu-scroll-offset",(-menuY)+"px");
+    root.classList.add("menu-open");document.body.classList.add("menu-open");
+    nav.classList.remove("hide");
+    menu.scrollTop=0;
+  }else{
+    document.body.classList.remove("menu-open");
+    document.body.style.removeProperty("--menu-scroll-offset");
+    root.style.scrollBehavior="auto";
+    root.classList.remove("menu-open");
+    window.scrollTo(0,menuY);lastY=menuY;
+    root.style.removeProperty("scroll-behavior");
+  }
+  menu.classList.toggle("open",o);
+  burger.setAttribute("aria-expanded",o);
+  burger.setAttribute("aria-label",o?"Menü schließen":"Menü öffnen");
+}
 burger.addEventListener("click",function(){setMenu(!menu.classList.contains("open"))});
 $$("a",menu).forEach(function(a){a.addEventListener("click",function(){navLock=Date.now()+1600;setMenu(false)})});
 addEventListener("keydown",function(e){if(e.key==="Escape")setMenu(false)});
 function onScroll(){
   ticking=false;
+  if(menu.classList.contains("open"))return;
   var y=scrollY; SY=y;
   if(cvEl){ /* Schere gleitet von der Hero-Position in die rechte untere Ecke und bleibt dort */
     var pr=Math.min(1,y/(innerHeight*.9)), e=1-Math.pow(1-pr,3);
